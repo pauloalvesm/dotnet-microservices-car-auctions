@@ -1,5 +1,7 @@
 using Meilisearch;
 using SearchService.Data;
+using SearchService.Endpoints;
+using SearchService.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -13,6 +15,9 @@ builder.Services.AddSingleton(sp =>
 });
 
 var app = builder.Build();
+
+app.MapGet("/api/search", SearchEndpoints.GetSearchResults);
+app.MapGet("/api/search/{id}", SearchEndpoints.GetAuctionById);
 
 try
 {

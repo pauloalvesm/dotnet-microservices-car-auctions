@@ -15,7 +15,6 @@ public class DbInitializer
         if (await IndexHasDocuments(client))
         {
             Console.WriteLine("Search index already has documents. Seeding skipped");
-            return;
         }
 
         var path = Path.Combine(AppContext.BaseDirectory, "Data", "auctions.json");
