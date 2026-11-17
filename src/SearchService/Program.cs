@@ -3,6 +3,8 @@ using SearchService.Data;
 using SearchService.Endpoints;
 using SearchService.Models;
 using SearchService.Services;
+using Wolverine;
+using Wolverine.RabbitMQ;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -27,6 +29,17 @@ builder.Services.AddHttpClient<AuctionSvcHttpClient>()
             return default;
         };
     });
+    
+builder.Host.UseWolverine(opts =>
+{
+    opts.UseRabbitMq(rabbit =>
+    {
+        rabbit.HostName = builder.Configuration["RabbitMQ:Host"] ?? "localhost";
+        rabbit.UserName = builder.Configuration["RabbitMQ:Usernam"] ?? "guest";
+        rabbit.Password = builder.Configuration["RabbitMQ:Password"] ?? "guest";
+    })
+    .AutoProvision();
+});
 
 var app = builder.Build();
 
