@@ -90,9 +90,12 @@ public class AuctionsController(AuctionDbContext context, IDbContextOutbox<Aucti
             return BadRequest("Cannot update an auction that has bids");
         }
 
-        updateAuctionDto.Adapt(auction.Item);
+        auction.UpdatedAt = DateTime.UtcNow;
+        
+        var updatedAuction = updateAuctionDto.Adapt(auction.Item);
 
-        await context.SaveChangesAsync();
+        await outbox.PublishAsync(updatedAuction.Adapt<AuctionUpdated>());
+        await outbox.SaveChangesAndFlushMessagesAsync();
         
         return NoContent();
     }
@@ -114,7 +117,8 @@ public class AuctionsController(AuctionDbContext context, IDbContextOutbox<Aucti
         
         context.Auctions.Remove(auction);
         
-        await context.SaveChangesAsync();
+        await outbox.PublishAsync(auction.Adapt<AuctionDeleted>());
+        await outbox.SaveChangesAndFlushMessagesAsync();
         
         return NoContent();
     }
