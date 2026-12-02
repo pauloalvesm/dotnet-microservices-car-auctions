@@ -41,6 +41,23 @@ services:
     ports:
       - "7001:80"
     depends_on:
+      - meilisearch
+      - rabbitmq
+  search-svc:
+    image: trycatchlearn/search-svc:latest
+    build:
+      context: .
+      dockerfile: src/SearchService/Dockerfile
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+80
+      - RabbitMQ__Host=rabbitmq
+      - AuctionSvcUrl=http://auction-svc
+      - Meilisearch__Url=http://meilisearch:7700
+      - Meilisearch__ApiKey=masterkey
+    ports:
+      - "7002:80"
+    depends_on:
       - postgres
       - rabbitmq
 volumes:
