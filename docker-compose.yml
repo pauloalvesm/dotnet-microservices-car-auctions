@@ -72,9 +72,22 @@ services:
       - IdentityServer__IssuerUri=http://localhost:5001
     ports:
       - "5001:80"
+    volumes:
+      - id_data:/app/keys
     depends_on:
       - postgres
+  gateway-svc:
+    image: trycatchlearn/gateway-svc:latest
+    build:
+      context: .
+      dockerfile: src/GatewayService/Dockerfile
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Docker
+      - ASPNETCORE_URLS=http://+80
+    ports:
+      - "6001:80"
 volumes:
   postgres_data:
   meilisearch_data:
   rabbitmq_data:
+  id_data:
