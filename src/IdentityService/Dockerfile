@@ -1,7 +1,7 @@
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS base
-USER $APP_UID
 WORKDIR /app
-RUN mkdir -p /app/keys && chown -R $APP_UID /app/keys
+USER root
+RUN mkdir -p /app/keys && chown -R $APP_UID:$APP_UID /app/keys
 EXPOSE 80
 
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
@@ -20,4 +20,5 @@ RUN dotnet publish "./IdentityService.csproj" -c $BUILD_CONFIGURATION -o /app/pu
 FROM base AS final
 WORKDIR /app
 COPY --from=publish /app/publish .
+USER $APP_UID
 ENTRYPOINT ["dotnet", "IdentityService.dll"]
